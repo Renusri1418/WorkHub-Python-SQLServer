@@ -1,177 +1,263 @@
 # WorkHub – Employee and HR Management System
 
-A console-based **Employee and HR Management System** built in **Python 3.13** for **Ferrovia Industrial Group**, replacing fragmented paper forms and Excel spreadsheets with a normalized SQL database, object-oriented domain model, concurrent processing, and comprehensive unit testing.
+A console-based Employee and HR Management System developed using **Python and Microsoft SQL Server** as part of the Incremental Capstone Project.
 
----
+## 1. Project Overview
 
-## 📋 Table of Contents
-1. [Project Overview](#-project-overview)
-2. [Tech Stack](#-tech-stack)
-3. [Project Structure](#-project-structure)
-4. [Database Design (ER Diagram & Schema)](#-database-design-er-diagram--schema)
-5. [Key Features & Business Rules](#-key-features--business-rules)
-6. [Setup & Installation](#-setup--installation)
-7. [Running the Application & Tests](#-running-the-application--tests)
-8. [Sprint Deliverables Checklist](#-sprint-deliverables-checklist)
+WorkHub is designed to simplify employee and HR operations by providing a centralized system for managing employee information, departments, plants, leave requests, timesheets, performance reviews and HR reports.
 
----
+The application uses Python for business logic and Microsoft SQL Server for persistent data storage.
 
-## 🎯 Project Overview
-WorkHub streamlines core HR operations across Ferrovia Industrial Group's four manufacturing plants (1,200+ employees) through a menu-driven console interface:
-* **Leave Management:** Single authoritative leave balance tracking and manager approval workflow.
-* **Payroll Inputs:** Automated, auditable payroll input aggregation from daily timesheets.
-* **Review Cycle Visibility:** Company-wide tracking of employee performance reviews and ratings.
-* **Reporting Hierarchy:** Accurate, queryable manager–direct report hierarchy with cycle detection.
+## 2. Technologies Used
 
----
+| Technology | Purpose |
+|---|---|
+| Python 3.13 | Application development |
+| Microsoft SQL Server Express | Database management |
+| SQL Server Management Studio (SSMS) | Database administration |
+| pyodbc | Python–SQL Server connectivity |
+| pytest | Unit testing |
+| VS Code | Development environment |
+| Git and GitHub | Version control |
 
-## 🛠 Tech Stack
-* **Language:** Python 3.13
-* **Database:** MySQL 8.0 / SQL Server (`WorkHubDB`)
-* **Database Connectivity:** `mysql-connector-python` / `pyodbc` (with parameterized queries)
-* **Configuration:** `configparser` (`config.ini` / `db.properties`)
-* **Concurrency:** `concurrent.futures` (`ThreadPoolExecutor`) / `asyncio`
-* **Testing & Mocking:** `pytest` / `unittest` & `unittest.mock`
+## 3. Project Features
 
----
+### Employee Management
+- Add, view, update and delete employee records.
+- Retrieve employees using their IDs.
+- Maintain employee and manager relationships.
+- Validate employee information.
 
-## 📂 Project Structure
-The codebase follows a strict layered architecture:
+### Department Management
+- Create and manage departments.
+- Retrieve department information.
+- Maintain department and plant relationships.
+
+### Plant Management
+- Add, retrieve, update and delete plant records.
+- Maintain plant information and locations.
+
+### Leave Management
+- Submit and manage leave requests.
+- Validate leave dates.
+- Prevent overlapping approved leave.
+- Check available leave balances.
+- Allow only authorized managers to approve leave.
+- Update leave balances after successful approval.
+
+### Timesheet Management
+- Add, retrieve, update and delete timesheets.
+- Submit employee working hours.
+- Validate working hours and overtime.
+- Reject negative hours and working hours exceeding 24 hours per day.
+
+### Performance Review Management
+- Create and manage employee performance reviews.
+- Validate ratings between 1 and 5.
+- Prevent duplicate reviews within the same review cycle.
+
+### HR Reports
+WorkHub provides six HR reports:
+
+1. Departments by headcount.
+2. Employees on leave today.
+3. Average overtime by department.
+4. Top-rated employees.
+5. Pending leave approvals.
+6. Salary distribution by department.
+
+## 4. Project Architecture
+
+The project follows a layered architecture to separate application responsibilities.
 
 ```text
-WorkHub/
-├── docs/
-│   ├── WorkHub_ER_Diagram.drawio   # Editable draw.io ER diagram
-│   └── WorkHub_ER_Diagram.png      # Exported ER diagram image
-├── sql/
-│   ├── schema.sql                  # DDL scripts for WorkHubDB
-│   └── seed_data.sql               # Sample data (10+ rows/table, 200+ in Timesheet)
+WorkHub-Python-SQLServer/
+│
 ├── entity/
-│   ├── __init__.py
-│   ├── employee.py                 # Employee & Manager (inheritance)
-│   ├── department.py               # Department entity
-│   ├── plant.py                    # Plant entity
-│   ├── leave_request.py            # LeaveRequest entity & date validations
-│   ├── timesheet.py                # Timesheet entity & hour validations
-│   ├── performance_review.py       # PerformanceReview entity
-│   └── payroll_record.py           # PayrollRecord entity
+│   ├── employee.py
+│   ├── department.py
+│   ├── plant.py
+│   ├── leave_request.py
+│   ├── timesheet.py
+│   └── performance_review.py
+│
 ├── dao/
-│   ├── __init__.py
-│   ├── database_context.py         # Database connection & transaction context
-│   ├── i_employee_service.py       # Abstract Base Class (ABC) interfaces
-│   ├── employee_service.py         # Concrete DAO/Service implementations
-│   ├── department_service.py
-│   ├── plant_service.py
-│   ├── leave_request_service.py
-│   ├── timesheet_service.py
-│   ├── performance_review_service.py
-│   └── report_generator.py         # Analytics & reporting methods
+│   ├── employee_db_service.py
+│   ├── department_db_service.py
+│   ├── plant_db_service.py
+│   ├── leave_db_service.py
+│   ├── timesheet_db_service.py
+│   └── performance_review_db_service.py
+│
 ├── exception/
-│   ├── __init__.py
-│   └── custom_exceptions.py        # 7 domain-specific custom Error classes
+│   └── custom_exceptions.py
+│
 ├── util/
-│   ├── __init__.py
-│   ├── property_util.py            # Reads connection details from config.ini
-│   └── db_connection.py            # Singleton/static DB connection manager
+│   ├── property_util.py
+│   ├── db_connection.py
+│   └── database_context.py
+│
 ├── main/
-│   ├── __init__.py
-│   └── main_module.py              # Menu-driven console application entry point
+│   ├── main_module.py
+│   ├── report_generator.py
+│   └── concurrency_demo.py
+│
 ├── tests/
-│   ├── __init__.py
-│   └── test_workhub.py             # Unit tests (TC01–TC10+) with mocked DAOs
-├── config.ini                      # Database connection settings (excluded from Git)
-├── requirements.txt                # Project dependencies
+│   ├── test_department_plant_service.py
+│   ├── test_employee_service.py
+│   ├── test_entities.py
+│   ├── test_leave_service.py
+│   ├── test_oop_concepts.py
+│   ├── test_performance_review_service.py
+│   ├── test_report_generator.py
+│   └── test_timesheet_service.py
+│
+├── database/
+│
+├── config.ini
+├── sprint4_review.txt
 └── README.md
 ```
 
----
+## 5. Database Design
 
-## 🗄 Database Design (ER Diagram & Schema)
+**Database Name:** `WorkHubDB`
 
-### Entity-Relationship Diagram
-![WorkHub ER Diagram](docs/WorkHub_ER_Diagram.png)
+The application uses the following main tables:
 
-### Tables & Relationships (`WorkHubDB`)
-1. **`Plant`**: `PlantID` (PK), `PlantName`, `City`
-2. **`Department`**: `DepartmentID` (PK), `DepartmentName`, `PlantID` (FK → `Plant`)
-3. **`Employee`**: `EmployeeID` (PK), `FirstName`, `LastName`, `Email` (UNIQUE), `DepartmentID` (FK → `Department`), `ManagerID` (Self-FK → `Employee`), `HireDate`, `Salary` (`CHECK >= 0`)
-4. **`LeaveRequest`**: `LeaveID` (PK), `EmployeeID` (FK → `Employee`), `LeaveType`, `StartDate`, `EndDate`, `Status` (`DEFAULT 'Pending'`)
-5. **`Timesheet`**: `TimesheetID` (PK), `EmployeeID` (FK → `Employee`), `WorkDate`, `HoursWorked` (`CHECK >= 0`), `OvertimeHours` (`DEFAULT 0`)
-6. **`PerformanceReview`**: `ReviewID` (PK), `EmployeeID` (FK → `Employee`), `ReviewerID` (FK → `Employee`), `ReviewDate`, `Rating` (`CHECK BETWEEN 1 AND 5`), `Comments`
+| Table | Description |
+|---|---|
+| Employee | Stores employee details |
+| Department | Stores department information |
+| Plant | Stores plant details |
+| LeaveRequest | Stores employee leave requests |
+| LeaveBalance | Maintains employee leave balances |
+| TimeSheet | Stores employee working hours |
+| PerformanceReview | Stores employee performance reviews |
 
----
+Primary keys and foreign keys maintain relationships between the database tables.
 
-## ⚙️ Key Features & Business Rules
-* **Encapsulation & Inheritance:** `Manager` inherits from `Employee`; all entity attributes use `_private` backing fields with `@property` getters/setters enforcing domain validation.
-* **Custom Exceptions (`exception/`):**
-  * `InvalidLeaveRequestError` — Raised when `end_date < start_date` or leave overlaps approved dates.
-  * `InsufficientLeaveBalanceError` — Raised when requested days exceed available leave balance.
-  * `InvalidTimesheetError` — Raised when `hours_worked < 0` or `hours_worked > 24`.
-  * `UnauthorizedApprovalError` — Raised when a non-manager attempts to approve a leave request.
-  * `DuplicateReviewError` — Raised when an employee is reviewed twice in the same cycle.
-  * `EmployeeNotFoundError` — Raised when querying a non-existent `employee_id`.
-  * `CircularReportingError` — Raised when assigning a manager creates a reporting loop.
-* **Analytics (`ReportGenerator`):** Generates headcount by department, employees on leave today, average overtime per department, top-rated employees, pending leave approvals, and salary distribution (min/max/avg).
-* **Concurrency Scenarios:** Executes parallel monthly payroll calculation, bulk fiscal-year leave balance recalculation, review cycle reminder sweeps, and HR dashboard aggregation with before/after execution timestamps.
+## 6. Custom Exception Handling
 
----
+WorkHub uses custom exceptions to handle business rule violations.
 
-## 🚀 Setup & Installation
+- `InvalidLeaveRequestError`
+- `InsufficientLeaveBalanceError`
+- `InvalidTimesheetError`
+- `UnauthorizedApprovalError`
+- `DuplicateReviewError`
+- `EmployeeNotFoundError`
+- `CircularReportingError`
+- `InvalidRatingError`
 
-### 1. Clone the Repository
+These exceptions help keep validation and error handling organized.
+
+## 7. Installation and Setup
+
+### Prerequisites
+
+- Python 3.13
+- Microsoft SQL Server Express
+- SQL Server Management Studio
+- ODBC Driver 18 for SQL Server
+- Visual Studio Code
+
+### Step 1: Clone the repository
+
 ```bash
-git clone <your-github-repo-url>
-cd WorkHub
+git clone https://github.com/Renusri1418/WorkHub-Python-SQLServer.git
 ```
 
-### 2. Create a Virtual Environment & Install Dependencies
-```bash
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# macOS/Linux
-source venv/bin/activate
+### Step 2: Open the project
 
-pip install -r requirements.txt
+```bash
+cd WorkHub-Python-SQLServer
 ```
 
-### 3. Set Up the Database
-1. Open MySQL Workbench (or SSMS) and execute `sql/schema.sql` to create `WorkHubDB` and all tables/constraints.
-2. Execute `sql/seed_data.sql` to populate sample records.
+### Step 3: Install dependencies
 
-### 4. Configure Database Credentials
-Create a `config.ini` file in the project root directory (never commit real passwords to Git):
+```bash
+pip install pyodbc pytest
+```
+
+### Step 4: Configure the database
+
+Update `config.ini` with your SQL Server connection settings.
+
+Example:
+
 ```ini
-[database]
-host = localhost
-port = 3306
+[DATABASE]
+hostname = .\SQLEXPRESS
 database = WorkHubDB
-user = root
-password = your_password_here
+username =
+password =
+port =
+driver = ODBC Driver 18 for SQL Server
+trusted_connection = yes
+encrypt = yes
+trust_server_certificate = yes
 ```
 
----
+Make sure SQL Server is running and the `WorkHubDB` database has been created and populated using the project's database scripts.
 
-## ▶️ Running the Application & Tests
+### Step 5: Run the application
 
-### Run the Console Application
-From the root directory, run:
 ```bash
 python -m main.main_module
 ```
 
-### Run Unit Tests
-Execute the test suite using `pytest` or `unittest`:
+## 8. Running Unit Tests
+
+Run the complete test suite:
+
 ```bash
-pytest -v
-# or
-python -m unittest discover -s tests
+python -m pytest -v
 ```
+
+**Latest verified result: 58 tests passed.**
+
+The test suite covers entity validation, employee services, leave management, timesheet validation, performance reviews, OOP concepts and HR reports.
+
+## 9. Project Development – Four Sprints
+
+| Sprint | Focus | Status |
+|---|---|---|
+| Sprint 1 | Database Design and SQL | Completed |
+| Sprint 2 | Object-Oriented Programming | Completed |
+| Sprint 3 | Advanced Programming and Exception Handling | Completed |
+| Sprint 4 | Database Connectivity, Unit Testing and Integration | Completed |
+
+## 10. Key Learning Outcomes
+
+Through this project, the following concepts were implemented:
+
+- Object-Oriented Programming.
+- Encapsulation, inheritance, abstraction and polymorphism.
+- SQL database design and relational modelling.
+- CRUD operations using Python and SQL Server.
+- Database connectivity using pyodbc.
+- Custom exception handling.
+- Unit testing using pytest.
+- Business rule validation.
+- Concurrent execution using Python futures.
+- Git and GitHub version control.
+
+## 11. Future Enhancements
+
+- Develop a graphical user interface.
+- Add authentication and role-based access control.
+- Introduce payroll processing and payslip generation.
+- Add exportable HR reports.
+- Implement automated notifications for leave and performance review cycles.
+
+## 12. Repository
+
+**GitHub:** https://github.com/Renusri1418/WorkHub-Python-SQLServer
 
 ---
 
-## ✅ Sprint Deliverables Checklist
-- [x] **Sprint 1:** ER diagram (`docs/`), DDL scripts (`sql/schema.sql`), sample data (`sql/seed_data.sql`), constraint verification.
-- [ ] **Sprint 2:** Entity classes with encapsulation, inheritance (`Manager` → `Employee`), and domain business rules.
-- [ ] **Sprint 3:** 6 ABC service interfaces, 7 custom exceptions, `ReportGenerator`, and concurrency demos.
-- [ ] **Sprint 4:** `PropertyUtil` & `DBConnection`, parameterized SQL DAO implementations, `MainModule` console menu, and unit tests (`TC01–TC10`).
+**Project:** WorkHub – Employee and HR Management System  
+**Programming Language:** Python  
+**Database:** Microsoft SQL Server  
+**Project Type:** Incremental Capstone Project
