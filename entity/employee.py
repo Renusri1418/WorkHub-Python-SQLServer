@@ -1,4 +1,7 @@
+
 from entity.person import Person
+
+
 class Employee(Person):
 
     def __init__(
@@ -8,7 +11,9 @@ class Employee(Person):
         last_name=None,
         email=None,
         manager=None,
-        salary=0
+        salary=0,
+        department_id=None,
+        hire_date=None
     ):
         self.__employee_id = employee_id
         self.__first_name = first_name
@@ -16,6 +21,9 @@ class Employee(Person):
         self.__email = email
         self.__manager = None
         self.__salary = 0
+        self.__department_id = department_id
+        self.__hire_date = hire_date
+
         if manager is not None:
             self.set_manager(manager)
 
@@ -52,6 +60,23 @@ class Employee(Person):
         if manager is self:
             raise ValueError("An employee cannot be their own manager.")
         self.__manager = manager
+
+    def get_manager_id(self):
+        if self.__manager is None:
+            return None
+        return self.__manager.get_employee_id()
+
+    def get_department_id(self):
+        return self.__department_id
+
+    def set_department_id(self, department_id):
+        self.__department_id = department_id
+
+    def get_hire_date(self):
+        return self.__hire_date
+
+    def set_hire_date(self, hire_date):
+        self.__hire_date = hire_date
 
     def get_salary(self):
         return self.__salary

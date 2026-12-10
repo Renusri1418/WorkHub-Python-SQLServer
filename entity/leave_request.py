@@ -1,4 +1,4 @@
-
+from exception.custom_exceptions import InvalidLeaveRequestError
 class LeaveRequest:
 
     def __init__(
@@ -48,7 +48,7 @@ class LeaveRequest:
             return
 
         if self.__end_date < self.__start_date:
-            raise ValueError(
+            raise InvalidLeaveRequestError(
                 "End date cannot be before start date."
             )
 
@@ -80,6 +80,6 @@ class LeaveRequest:
             )
 
             if overlaps:
-                raise ValueError(
+                raise InvalidLeaveRequestError(
                     "Leave overlaps an already-approved request."
                 )

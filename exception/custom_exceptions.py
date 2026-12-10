@@ -1,5 +1,5 @@
 
-class InvalidLeaveRequestError(Exception):
+class InvalidLeaveRequestError(ValueError):
     """Raised when a leave request has invalid dates or overlaps approved leave."""
     pass
 
@@ -9,7 +9,7 @@ class InsufficientLeaveBalanceError(Exception):
     pass
 
 
-class InvalidTimesheetError(Exception):
+class InvalidTimesheetError(ValueError):
     """Raised when timesheet hours are invalid."""
     pass
 
@@ -31,4 +31,12 @@ class EmployeeNotFoundError(Exception):
 
 class CircularReportingError(Exception):
     """Raised when assigning a manager creates a reporting cycle."""
+    pass
+
+class DepartmentNotFoundError(Exception):
+    """Raised when a department ID cannot be found."""
+    pass
+
+class InvalidRatingError(ValueError):
+    """Raised when a performance review rating is outside the valid range."""
     pass

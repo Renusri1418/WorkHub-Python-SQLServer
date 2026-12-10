@@ -1,4 +1,4 @@
-
+from exception.custom_exceptions import InvalidTimesheetError
 class Timesheet:
 
     def __init__(
@@ -40,7 +40,7 @@ class Timesheet:
     @hours_worked.setter
     def hours_worked(self, value):
         if value < 0 or value > 24:
-            raise ValueError(
+            raise InvalidTimesheetError(
                 "Hours worked must be between 0 and 24."
             )
         self.__hours_worked = value
@@ -52,16 +52,20 @@ class Timesheet:
     @overtime_hours.setter
     def overtime_hours(self, value):
         if value < 0:
-            raise ValueError("Overtime hours cannot be negative.")
+            raise InvalidTimesheetError(
+                "Overtime hours cannot be negative."
+            )
         self.__overtime_hours = value
 
     def validate_hours(self):
         if self.__hours_worked < 0 or self.__hours_worked > 24:
-            raise ValueError(
+            raise InvalidTimesheetError(
                 "Hours worked must be between 0 and 24."
             )
 
         if self.__overtime_hours < 0:
-            raise ValueError("Overtime hours cannot be negative.")
+            raise InvalidTimesheetError(
+                "Overtime hours cannot be negative."
+            )
 
         return True

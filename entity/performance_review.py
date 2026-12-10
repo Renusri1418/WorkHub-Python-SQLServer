@@ -1,3 +1,5 @@
+from exception.custom_exceptions import InvalidRatingError
+
 
 class PerformanceReview:
 
@@ -36,7 +38,7 @@ class PerformanceReview:
     @rating.setter
     def rating(self, value):
         if not isinstance(value, int) or not 1 <= value <= 5:
-            raise ValueError("Rating must be between 1 and 5.")
+            raise InvalidRatingError("Rating must be between 1 and 5.")
         self.__rating = value
 
     @property
@@ -49,7 +51,7 @@ class PerformanceReview:
 
     def validate_rating(self):
         if not isinstance(self.__rating, int) or not 1 <= self.__rating <= 5:
-            raise ValueError("Rating must be between 1 and 5.")
+            raise InvalidRatingError("Rating must be between 1 and 5.")
         return True
 
     def submit(self):
