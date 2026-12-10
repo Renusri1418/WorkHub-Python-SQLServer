@@ -2,24 +2,32 @@
 from abc import ABC, abstractmethod
 
 
-class LeaveService(ABC):
+class ILeaveRequestService(ABC):
 
     @abstractmethod
-    def apply_leave(self, leave_request):
+    def get_leave_request_by_id(self, leave_request_id):
         pass
 
     @abstractmethod
-    def get_leave_by_id(self, leave_id):
+    def get_all_leave_requests(self):
         pass
 
     @abstractmethod
-    def approve_leave(self, leave_id):
+    def add_leave_request(self, leave_request_data):
         pass
 
     @abstractmethod
-    def reject_leave(self, leave_id):
+    def update_leave_request(self, leave_request_data):
         pass
 
     @abstractmethod
-    def get_employee_leaves(self, employee_id):
+    def delete_leave_request(self, leave_request_id):
+        pass
+
+    @abstractmethod
+    def request_leave(self, leave_request_data, remaining_balance):
+        pass
+
+    @abstractmethod
+    def approve_leave(self, leave_request_id, manager):
         pass

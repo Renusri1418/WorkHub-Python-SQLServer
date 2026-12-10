@@ -2,18 +2,22 @@
 from abc import ABC, abstractmethod
 
 
-class TimesheetService(ABC):
-
-    @abstractmethod
-    def add_timesheet(self, timesheet):
-        pass
+class ITimesheetService(ABC):
 
     @abstractmethod
     def get_timesheet_by_id(self, timesheet_id):
         pass
 
     @abstractmethod
-    def update_timesheet(self, timesheet):
+    def get_all_timesheets(self):
+        pass
+
+    @abstractmethod
+    def add_timesheet(self, timesheet_data):
+        pass
+
+    @abstractmethod
+    def update_timesheet(self, timesheet_data):
         pass
 
     @abstractmethod
@@ -21,5 +25,5 @@ class TimesheetService(ABC):
         pass
 
     @abstractmethod
-    def get_employee_timesheets(self, employee_id):
+    def submit_timesheet(self, timesheet_data):
         pass

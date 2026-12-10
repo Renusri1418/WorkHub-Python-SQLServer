@@ -2,18 +2,22 @@
 from abc import ABC, abstractmethod
 
 
-class EmployeeService(ABC):
-
-    @abstractmethod
-    def add_employee(self, employee):
-        pass
+class IEmployeeService(ABC):
 
     @abstractmethod
     def get_employee_by_id(self, employee_id):
         pass
 
     @abstractmethod
-    def update_employee(self, employee):
+    def get_all_employees(self):
+        pass
+
+    @abstractmethod
+    def add_employee(self, employee_data):
+        pass
+
+    @abstractmethod
+    def update_employee(self, employee_data):
         pass
 
     @abstractmethod
@@ -21,5 +25,5 @@ class EmployeeService(ABC):
         pass
 
     @abstractmethod
-    def get_all_employees(self):
+    def assign_manager(self, employee_id, manager_id):
         pass

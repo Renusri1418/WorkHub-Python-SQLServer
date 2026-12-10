@@ -2,24 +2,24 @@
 from abc import ABC, abstractmethod
 
 
-class PerformanceReviewService(ABC):
+class IPerformanceReviewService(ABC):
 
     @abstractmethod
-    def add_review(self, review):
+    def get_performance_review_by_id(self, review_id):
         pass
 
     @abstractmethod
-    def get_review_by_id(self, review_id):
+    def get_all_performance_reviews(self):
         pass
 
     @abstractmethod
-    def update_review(self, review):
+    def add_performance_review(self, review_data):
         pass
 
     @abstractmethod
-    def delete_review(self, review_id):
+    def update_performance_review(self, review_data):
         pass
 
     @abstractmethod
-    def get_employee_reviews(self, employee_id):
+    def delete_performance_review(self, review_id):
         pass
